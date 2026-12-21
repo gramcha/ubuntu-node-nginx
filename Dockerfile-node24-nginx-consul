@@ -98,7 +98,7 @@ RUN curl -sL https://deb.nodesource.com/setup_24.x | bash - && \
 
 # before calling the npm install work directory needs to be set from node 18
 WORKDIR /root/ubuntu-node-nginx/
-COPY entrypoint.sh install-consul.sh install-yarn-3-6-1.sh ./
+COPY entrypoint.sh install-consul.sh install-yarn-3-6-1.sh version.sh ./
 
 # adding pm2 at global level since npx pm2 create "Cannot find module '/root/.npm/_npx/1286/lib/node_modules/pm2/lib/ProcessContainerFork.js'" error
 # https://github.com/Unitech/pm2/issues/1943
@@ -107,7 +107,7 @@ RUN npm install -g pm2 && \
     npm install -g sequelize-cli && \
     bash install-consul.sh && \
     bash install-yarn-3-6-1.sh && \
-    chmod +x entrypoint.sh && \
+    chmod +x entrypoint.sh version.sh && \
     pm2 install pm2-logrotate && \
     pm2 set pm2-logrotate:max_size 10M
 

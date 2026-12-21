@@ -42,7 +42,7 @@ RUN set -euo pipefail && \
         gpg --dearmor --yes -o /usr/share/keyrings/nginx-archive-keyring.gpg && \
     \
     echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] \
-          https://nginx.org/packages/ubuntu $(lsb_release -cs) nginx" \
+          https://nginx.org/packages/mainline/ubuntu $(lsb_release -cs) nginx" \
           > /etc/apt/sources.list.d/nginx.list && \
     \
     echo -e "Package: *\nPin: origin nginx.org\nPin-Priority: 900\n" \
@@ -60,7 +60,7 @@ RUN set -euo pipefail && \
     \
     # Get the **latest version advertised in the repo for this arch**
     REPO_FULL=$(curl -s \
-        "https://nginx.org/packages/ubuntu/dists/$(lsb_release -cs)/nginx/binary-${PKG_ARCH}/Packages" | \
+        "https://nginx.org/packages/mainline/ubuntu/dists/$(lsb_release -cs)/nginx/binary-${PKG_ARCH}/Packages" | \
         awk '/^Package: nginx$/{p=1} p&&/^Version: /{print $2; p=0}' | head -1) && \
     REPO_CLEAN=$(echo "$REPO_FULL" | sed -E 's/^[0-9]*://; s/-[0-9].*//') && \
     REPO_MM=$(echo "$REPO_CLEAN" | cut -d. -f1-2) && \
@@ -107,7 +107,7 @@ RUN curl -sL https://deb.nodesource.com/setup_26.x | bash - && \
 
 # before calling the npm install work directory needs to be set from node
 WORKDIR /root/ubuntu-node-nginx/
-COPY entrypoint.sh install-consul.sh install-yarn-3-6-1.sh ./
+COPY entrypoint.sh install-consul.sh install-yarn-3-6-1.sh version.sh ./
 
 # adding pm2 at global level since npx pm2 create "Cannot find module '/root/.npm/_npx/1286/lib/node_modules/pm2/lib/ProcessContainerFork.js'" error
 # https://github.com/Unitech/pm2/issues/1943
@@ -116,7 +116,7 @@ RUN npm install -g pm2 && \
     npm install -g sequelize-cli && \
     bash install-consul.sh && \
     bash install-yarn-3-6-1.sh && \
-    chmod +x entrypoint.sh && \
+    chmod +x entrypoint.sh version.sh && \
     pm2 install pm2-logrotate && \
     pm2 set pm2-logrotate:max_size 10M && \
     rm -f /usr/bin/python3 /usr/bin/python && \
